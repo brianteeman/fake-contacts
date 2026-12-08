@@ -145,17 +145,15 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
             $nationalities = array_filter(explode(',', (string) $nationalities));
         }
 
+        $useAllNationalities = !$nationalities || in_array('all', $nationalities, true);
+
         $supportedNationalities = [
             'AU', 'BR', 'CA', 'CH', 'DE', 'DK', 'ES', 'FI', 'FR', 'GB', 'IE',
             'IN', 'IR', 'MX', 'NL', 'NO', 'NZ', 'RS', 'TR', 'UA', 'US',
         ];
 
         $nationalities = array_values(array_intersect($nationalities, $supportedNationalities));
-        $nationalityParameter = $nationalities ? '&nat=' . implode(',', $nationalities) : '';
-
-        if (in_array('all', (array) $this->params->get('nationalities', ['all']), true)) {
-            $nationalityParameter = '';
-        }
+        $nationalityParameter = $useAllNationalities ? '' : '&nat=' . implode(',', $nationalities);
 
         $url = 'https://randomuser.me/api/?results=' . $count . '&inc=name,location,email,phone,picture&noinfo' . $nationalityParameter;
         $response = $api->get($url, [], 60);
