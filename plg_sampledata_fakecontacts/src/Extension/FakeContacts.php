@@ -139,7 +139,7 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
         }
 
         $api = HttpFactory::getHttp();
-        $url = 'https://randomuser.me/api/?results=' . $count . '&inc=name,location,email,phone,picture,login&noinfo';
+        $url = 'https://randomuser.me/api/?results=' . $count . '&inc=name,location,email,phone,picture&noinfo';
         $response = $api->get($url, [], 60);
 
         if ((int) $response->code !== 200) {
