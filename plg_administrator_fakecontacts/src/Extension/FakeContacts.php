@@ -115,17 +115,17 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
     private function generate(int $count, int $categoryId, string $imageFolder): array
     {
         if ($categoryId < 1) {
-            throw new \RuntimeException(Text::_('PLG_SYSTEM_FAKECONTACTS_ERROR_CATEGORY'));
+            throw new \RuntimeException(Text::_('PLG_SAMPLEDATA_FAKECONTACTS_ERROR_CATEGORY'));
         }
 
         $imageFolder = trim(str_replace('\\', '/', $imageFolder), '/');
         if ($imageFolder === '' || str_contains($imageFolder, '..') || str_starts_with($imageFolder, 'media/')) {
-            throw new \RuntimeException(Text::_('PLG_SYSTEM_FAKECONTACTS_ERROR_FOLDER'));
+            throw new \RuntimeException(Text::_('PLG_SAMPLEDATA_FAKECONTACTS_ERROR_FOLDER'));
         }
 
         $imageDirectory = JPATH_ROOT . '/' . $imageFolder;
         if (!is_dir($imageDirectory) && !Folder::create($imageDirectory)) {
-            throw new \RuntimeException(Text::_('PLG_SYSTEM_FAKECONTACTS_ERROR_CREATE_FOLDER'));
+            throw new \RuntimeException(Text::_('PLG_SAMPLEDATA_FAKECONTACTS_ERROR_CREATE_FOLDER'));
         }
 
         $db = $this->getDatabase();
@@ -137,7 +137,7 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
         $db->setQuery($categoryQuery);
 
         if (!(int) $db->loadResult()) {
-            throw new \RuntimeException(Text::_('PLG_SYSTEM_FAKECONTACTS_ERROR_CATEGORY'));
+            throw new \RuntimeException(Text::_('PLG_SAMPLEDATA_FAKECONTACTS_ERROR_CATEGORY'));
         }
 
         $api = HttpFactory::getHttp();
@@ -145,14 +145,14 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
         $response = $api->get($url, [], 60);
 
         if ((int) $response->code !== 200) {
-            throw new \RuntimeException(Text::sprintf('PLG_SYSTEM_FAKECONTACTS_ERROR_API', (int) $response->code));
+            throw new \RuntimeException(Text::sprintf('PLG_SAMPLEDATA_FAKECONTACTS_ERROR_API', (int) $response->code));
         }
 
         $payload = json_decode($response->body, true, 512, JSON_THROW_ON_ERROR);
         $people = $payload['results'] ?? [];
 
         if (!$people) {
-            throw new \RuntimeException(Text::_('PLG_SYSTEM_FAKECONTACTS_ERROR_NO_PROFILES'));
+            throw new \RuntimeException(Text::_('PLG_SAMPLEDATA_FAKECONTACTS_ERROR_NO_PROFILES'));
         }
 
         require_once JPATH_ADMINISTRATOR . '/components/com_contact/src/Table/ContactTable.php';
@@ -168,7 +168,7 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
             try {
                 $avatarUrl = (string) ($person['picture']['large'] ?? '');
                 if ($avatarUrl === '') {
-                    throw new \RuntimeException(Text::_('PLG_SYSTEM_FAKECONTACTS_ERROR_NO_AVATAR'));
+                    throw new \RuntimeException(Text::_('PLG_SAMPLEDATA_FAKECONTACTS_ERROR_NO_AVATAR'));
                 }
 
                 $this->downloadAvatar($avatarUrl, $absoluteImage);
@@ -179,7 +179,7 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
                 if (is_file($absoluteImage)) {
                     @unlink($absoluteImage);
                 }
-                $errors[] = Text::sprintf('PLG_SYSTEM_FAKECONTACTS_PROFILE_ERROR', $index + 1, $e->getMessage());
+                $errors[] = Text::sprintf('PLG_SAMPLEDATA_FAKECONTACTS_PROFILE_ERROR', $index + 1, $e->getMessage());
             }
         }
 
@@ -192,7 +192,7 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
         $host = strtolower((string) ($parts['host'] ?? ''));
 
         if (!$parts || ($parts['scheme'] ?? '') !== 'https' || !in_array($host, ['randomuser.me', 'www.randomuser.me'], true)) {
-            throw new \RuntimeException(Text::_('PLG_SYSTEM_FAKECONTACTS_ERROR_AVATAR_URL'));
+            throw new \RuntimeException(Text::_('PLG_SAMPLEDATA_FAKECONTACTS_ERROR_AVATAR_URL'));
         }
 
         if (function_exists('curl_init')) {
@@ -212,7 +212,7 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
             $status = (int) curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
 
             if ($body === false) {
-                throw new \RuntimeException(Text::sprintf('PLG_SYSTEM_FAKECONTACTS_ERROR_AVATAR_DOWNLOAD', $error));
+                throw new \RuntimeException(Text::sprintf('PLG_SAMPLEDATA_FAKECONTACTS_ERROR_AVATAR_DOWNLOAD', $error));
             }
         } else {
             $context = stream_context_create([
@@ -235,18 +235,18 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
             }
 
             if ($body === false) {
-                throw new \RuntimeException(Text::_('PLG_SYSTEM_FAKECONTACTS_ERROR_AVATAR_STREAM'));
+                throw new \RuntimeException(Text::_('PLG_SAMPLEDATA_FAKECONTACTS_ERROR_AVATAR_STREAM'));
             }
         }
 
         $imageInfo = @getimagesizefromstring($body);
 
         if ($status !== 200 || strlen($body) < 100 || strlen($body) > 10 * 1024 * 1024 || $imageInfo === false) {
-            throw new \RuntimeException(Text::_('PLG_SYSTEM_FAKECONTACTS_ERROR_AVATAR_INVALID'));
+            throw new \RuntimeException(Text::_('PLG_SAMPLEDATA_FAKECONTACTS_ERROR_AVATAR_INVALID'));
         }
 
         if (file_put_contents($destination, $body) === false) {
-            throw new \RuntimeException(Text::_('PLG_SYSTEM_FAKECONTACTS_ERROR_AVATAR_SAVE'));
+            throw new \RuntimeException(Text::_('PLG_SAMPLEDATA_FAKECONTACTS_ERROR_AVATAR_SAVE'));
         }
     }
 
@@ -257,7 +257,7 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
         $name = trim($first . ' ' . $last);
 
         if ($name === '') {
-            throw new \RuntimeException(Text::_('PLG_SYSTEM_FAKECONTACTS_ERROR_NO_NAME'));
+            throw new \RuntimeException(Text::_('PLG_SAMPLEDATA_FAKECONTACTS_ERROR_NO_NAME'));
         }
 
         $location = $person['location'] ?? [];
@@ -291,7 +291,7 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
         ]);
 
         if (!$contact->check() || !$contact->store()) {
-            throw new \RuntimeException(Text::sprintf('PLG_SYSTEM_FAKECONTACTS_ERROR_SAVE_CONTACT', $contact->getError()));
+            throw new \RuntimeException(Text::sprintf('PLG_SAMPLEDATA_FAKECONTACTS_ERROR_SAVE_CONTACT', $contact->getError()));
         }
     }
 }
