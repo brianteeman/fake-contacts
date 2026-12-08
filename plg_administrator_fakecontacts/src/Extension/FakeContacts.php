@@ -1,188 +1,111 @@
 <?php
 /**
  * @package     Joomla.Plugin
- * @subpackage  System.fakecontacts
+ * @subpackage  Sampledata.fakecontacts
  * @copyright   (C) 2026 Brian Teeman
  * @license     GNU General Public License version 2 or later
  */
-namespace Teeman\Plugin\System\FakeContacts\Extension;
+namespace Teeman\Plugin\SampleData\FakeContacts\Extension;
 
 \defined('_JEXEC') or die;
 
+use Joomla\CMS\Event\Plugin\AjaxEvent;
+use Joomla\CMS\Event\SampleData\GetOverviewEvent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Filter\OutputFilter;
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
-use Joomla\CMS\Session\Session;
+use Joomla\CMS\Http\HttpFactory;
+use Joomla\Database\DatabaseAwareTrait;
+use Joomla\Database\DatabaseInterface;
 use Joomla\Event\SubscriberInterface;
 use Joomla\Filesystem\Folder;
-use Joomla\CMS\Http\HttpFactory;
-use Joomla\Database\DatabaseInterface;
-use Joomla\Registry\Registry;
 
 /**
- * Administrator tool for generating dummy Joomla contacts.
+ * Sample Data plugin for generating dummy Joomla contacts.
  */
 final class FakeContacts extends CMSPlugin implements SubscriberInterface
 {
+    use DatabaseAwareTrait;
+
     protected $autoloadLanguage = true;
-
-    private ?array $generationResults = null;
-
-    private array $generationMessages = [];
 
     public static function getSubscribedEvents(): array
     {
         return [
-            'onAfterDispatch' => 'onAfterDispatch',
-            'onAfterRender'   => 'onAfterRender',
+            'onSampledataGetOverview'    => 'onSampledataGetOverview',
+            'onAjaxSampledataApplyStep1' => 'onAjaxSampledataApplyStep1',
         ];
     }
 
     /**
-     * Process the generator submission after the administrator component has dispatched.
+     * Add the Fake Contacts entry to the Sample Data module.
      */
-    public function onAfterDispatch(): void
+    public function onSampledataGetOverview(GetOverviewEvent $event): void
     {
-        $app = $this->getApplication();
-        $input = $app->getInput();
-
-        if (!$this->isFakeContactsPluginPage() || $input->getMethod() !== 'POST'
-            || $input->post->getCmd('fakecontacts_task') !== 'generate') {
+        if (!$this->getApplication()->getIdentity()->authorise('core.create', 'com_contact')) {
             return;
         }
 
-        Session::checkToken() or jexit(Text::_('JINVALID_TOKEN'));
+        $data = new \stdClass();
+        $data->name = $this->_name;
+        $data->title = Text::_('PLG_SAMPLEDATA_FAKECONTACTS_OVERVIEW_TITLE');
+        $data->description = Text::_('PLG_SAMPLEDATA_FAKECONTACTS_OVERVIEW_DESC');
+        $data->icon = 'users';
+        $data->steps = 1;
 
-        if (!$app->getIdentity()->authorise('core.manage', 'com_plugins')) {
+        $event->addResult($data);
+    }
+
+    /**
+     * Generate the requested contacts from the Sample Data module.
+     */
+    public function onAjaxSampledataApplyStep1(AjaxEvent $event): void
+    {
+        $input = $this->getApplication()->getInput();
+
+        if ($input->get('type') !== $this->_name) {
+            return;
+        }
+
+        if (!\Joomla\CMS\Session\Session::checkToken('get')) {
+            throw new \RuntimeException(Text::_('JINVALID_TOKEN'));
+        }
+
+        if (!$this->getApplication()->getIdentity()->authorise('core.create', 'com_contact')) {
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
-        $row = $this->getPluginRow();
-
-        if (!$row) {
-            return;
-        }
-
-        $count = max(1, min(5000, $input->post->getInt('count', 50)));
-        $params = new Registry($row->params);
+        $count = max(1, min(5000, $input->getInt('count', 50)));
+        $params = $this->params;
 
         try {
-            $this->generationResults = $this->generate(
+            $results = $this->generate(
                 $count,
                 (int) $params->get('category_id'),
                 (string) $params->get('image_folder', 'images/test-contacts')
             );
+
+            $message = Text::sprintf(
+                'PLG_SAMPLEDATA_FAKECONTACTS_RESULT',
+                $results['created'],
+                $results['failed']
+            );
+
+            if ($results['errors']) {
+                $message .= ' ' . implode(' ', array_map('htmlspecialchars', $results['errors']));
+            }
+
+            $event->addResult([
+                'success' => $results['failed'] === 0,
+                'message' => $message,
+            ]);
         } catch (\Throwable $e) {
-            $this->generationMessages[] = $e->getMessage();
+            $event->addResult([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ]);
         }
-    }
-
-    /**
-     * Inject the generator interface once Joomla has rendered the administrator page.
-     */
-    public function onAfterRender(): void
-    {
-        $app = $this->getApplication();
-
-        if (!$this->isFakeContactsPluginPage()) {
-            return;
-        }
-
-        $body = $app->getBody();
-        $position = strripos($body, '</form>');
-
-        if ($position !== false) {
-            $position += strlen('</form>');
-            $form = $this->renderGeneratorForm($this->getPluginId());
-            $app->setBody(substr($body, 0, $position) . $form . substr($body, $position));
-        }
-    }
-
-    private function isFakeContactsPluginPage(): bool
-    {
-        $app = $this->getApplication();
-        $input = $app->getInput();
-
-        if (!$app->isClient('administrator') || $input->getCmd('option') !== 'com_plugins'
-            || $input->getCmd('view') !== 'plugin' || !$this->getPluginId()) {
-            return false;
-        }
-
-        $row = $this->getPluginRow();
-
-        return $row && $row->element === 'fakecontacts' && $row->folder === 'system';
-    }
-
-    private function getPluginId(): int
-    {
-        $input = $this->getApplication()->getInput();
-
-        // Joomla's com_plugins edit view uses extension_id; retain id as a fallback.
-        return $input->getInt('extension_id') ?: $input->getInt('id');
-    }
-
-    private function getPluginRow(): ?object
-    {
-        $input = $this->getApplication()->getInput();
-        $pluginId = $this->getPluginId();
-
-        if (!$pluginId) {
-            return null;
-        }
-
-        $db = Factory::getContainer()->get(DatabaseInterface::class);
-        $query = $db->getQuery(true)
-            ->select($db->quoteName(['element', 'folder', 'params']))
-            ->from($db->quoteName('#__extensions'))
-            ->where($db->quoteName('extension_id') . ' = ' . $pluginId);
-        $db->setQuery($query);
-
-        return $db->loadObject() ?: null;
-    }
-
-    private function renderGeneratorForm(int $pluginId): string
-    {
-        $messages = $this->generationMessages;
-        $results = $this->generationResults;
-
-        ob_start();
-        ?>
-        <form action="index.php?option=com_plugins&amp;view=plugin&amp;layout=edit&amp;extension_id=<?php echo $pluginId; ?>" method="post">
-        <fieldset class="options-form mt-4">
-            <legend><?php echo Text::_('PLG_SYSTEM_FAKECONTACTS_GENERATOR_TITLE'); ?></legend>
-            <p><?php echo Text::_('PLG_SYSTEM_FAKECONTACTS_GENERATOR_DESC'); ?></p>
-            <?php if ($messages) : ?>
-                <div class="alert alert-danger" role="alert"><?php echo htmlspecialchars(implode(' ', $messages), ENT_QUOTES, 'UTF-8'); ?></div>
-            <?php endif; ?>
-            <?php if ($results !== null) : ?>
-                <div class="alert alert-info" role="status">
-                    <?php echo Text::sprintf('PLG_SYSTEM_FAKECONTACTS_RESULT', $results['created'], $results['failed']); ?>
-                </div>
-                <?php if ($results['errors']) : ?>
-                    <details><summary><?php echo Text::_('PLG_SYSTEM_FAKECONTACTS_ERRORS'); ?></summary><ul>
-                        <?php foreach ($results['errors'] as $error) : ?>
-                            <li><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></li>
-                        <?php endforeach; ?>
-                    </ul></details>
-                <?php endif; ?>
-            <?php endif; ?>
-            <div class="control-group">
-                <label for="fakecontacts-count"><?php echo Text::_('PLG_SYSTEM_FAKECONTACTS_COUNT_LABEL'); ?></label>
-                <input class="form-control" type="number" id="fakecontacts-count" name="count" min="1" max="5000" value="50" required>
-            </div>
-            <input type="hidden" name="fakecontacts_task" value="generate">
-            <?php echo HTMLHelper::_('form.token'); ?>
-            <button type="submit" class="btn btn-primary mt-2" name="fakecontacts_submit" value="1"
-                onclick="return confirm('<?php echo htmlspecialchars(Text::_('PLG_SYSTEM_FAKECONTACTS_CONFIRM'), ENT_QUOTES, 'UTF-8'); ?>');">
-                <?php echo Text::_('PLG_SYSTEM_FAKECONTACTS_GENERATE_BUTTON'); ?>
-            </button>
-        </fieldset>
-        </form>
-        <?php
-
-        return (string) ob_get_clean();
     }
 
     private function generate(int $count, int $categoryId, string $imageFolder): array
@@ -201,7 +124,7 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
             throw new \RuntimeException(Text::_('PLG_SYSTEM_FAKECONTACTS_ERROR_CREATE_FOLDER'));
         }
 
-        $db = Factory::getContainer()->get(DatabaseInterface::class);
+        $db = $this->getDatabase();
         $categoryQuery = $db->getQuery(true)
             ->select($db->quoteName('id'))
             ->from($db->quoteName('#__categories'))
