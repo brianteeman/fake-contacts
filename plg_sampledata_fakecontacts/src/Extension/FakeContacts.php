@@ -11,14 +11,12 @@ namespace Teeman\Plugin\SampleData\FakeContacts\Extension;
 
 use Joomla\CMS\Event\Plugin\AjaxEvent;
 use Joomla\CMS\Event\SampleData\GetOverviewEvent;
-use Joomla\CMS\Factory;
 use Joomla\CMS\Filter\OutputFilter;
 use Joomla\CMS\Http\HttpFactory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Session\Session;
 use Joomla\Database\DatabaseAwareTrait;
-use Joomla\Database\DatabaseInterface;
 use Joomla\Event\SubscriberInterface;
 use Joomla\Filesystem\Folder;
 
@@ -250,7 +248,7 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
         }
     }
 
-    private function createContact(DatabaseInterface $db, string $tableClass, array $person, int $categoryId, string $imagePath): void
+    private function createContact($db, string $tableClass, array $person, int $categoryId, string $imagePath): void
     {
         $first = trim((string) ($person['name']['first'] ?? ''));
         $last = trim((string) ($person['name']['last'] ?? ''));
@@ -284,7 +282,7 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
             'email_to' => (string) ($person['email'] ?? ''),
             'image' => $imagePath,
             'misc' => 'Test contact generated automatically for display testing.',
-            'created' => Factory::getDate()->toSql(),
+            'created' => \Joomla\CMS\Factory::getDate()->toSql(),
             'created_by' => (int) $this->getApplication()->getIdentity()->id,
             'params' => '{}',
             'metadata' => '{}',
