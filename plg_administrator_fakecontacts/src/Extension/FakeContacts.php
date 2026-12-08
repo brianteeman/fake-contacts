@@ -13,9 +13,10 @@ use Joomla\CMS\Event\Plugin\AjaxEvent;
 use Joomla\CMS\Event\SampleData\GetOverviewEvent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Filter\OutputFilter;
+use Joomla\CMS\Http\HttpFactory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
-use Joomla\CMS\Http\HttpFactory;
+use Joomla\CMS\Session\Session;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Event\SubscriberInterface;
@@ -39,7 +40,7 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
     }
 
     /**
-     * Add the Fake Contacts entry to the Sample Data module.
+     * Add Fake Contacts to the Sample Data module.
      */
     public function onSampledataGetOverview(GetOverviewEvent $event): void
     {
@@ -58,7 +59,7 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
     }
 
     /**
-     * Generate the requested contacts from the Sample Data module.
+     * Generate contacts when the Sample Data module applies this sample data.
      */
     public function onAjaxSampledataApplyStep1(AjaxEvent $event): void
     {
@@ -68,37 +69,40 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
             return;
         }
 
-        if (!\Joomla\CMS\Session\Session::checkToken('get')) {
-            throw new \RuntimeException(Text::_('JINVALID_TOKEN'));
+        if (!Session::checkToken('get')) {
+            $event->addResult([
+                'success' => false,
+                'message' => Text::_('JINVALID_TOKEN'),
+            ]);
+
+            return;
         }
 
         if (!$this->getApplication()->getIdentity()->authorise('core.create', 'com_contact')) {
-            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+            $event->addResult([
+                'success' => false,
+                'message' => Text::_('JERROR_ALERTNOAUTHOR'),
+            ]);
+
+            return;
         }
 
         $count = max(1, min(5000, $input->getInt('count', 50)));
-        $params = $this->params;
 
         try {
             $results = $this->generate(
                 $count,
-                (int) $params->get('category_id'),
-                (string) $params->get('image_folder', 'images/test-contacts')
+                (int) $this->params->get('category_id'),
+                (string) $this->params->get('image_folder', 'images/test-contacts')
             );
-
-            $message = Text::sprintf(
-                'PLG_SAMPLEDATA_FAKECONTACTS_RESULT',
-                $results['created'],
-                $results['failed']
-            );
-
-            if ($results['errors']) {
-                $message .= ' ' . implode(' ', array_map('htmlspecialchars', $results['errors']));
-            }
 
             $event->addResult([
                 'success' => $results['failed'] === 0,
-                'message' => $message,
+                'message' => Text::sprintf(
+                    'PLG_SAMPLEDATA_FAKECONTACTS_RESULT',
+                    $results['created'],
+                    $results['failed']
+                ),
             ]);
         } catch (\Throwable $e) {
             $event->addResult([
