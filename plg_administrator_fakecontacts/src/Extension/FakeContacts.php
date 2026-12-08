@@ -94,7 +94,7 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
 
         if ($position !== false) {
             $position += strlen('</form>');
-            $form = $this->renderGeneratorForm((int) $app->getInput()->getInt('id'));
+            $form = $this->renderGeneratorForm($this->getPluginId());
             $app->setBody(substr($body, 0, $position) . $form . substr($body, $position));
         }
     }
@@ -105,7 +105,7 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
         $input = $app->getInput();
 
         if (!$app->isClient('administrator') || $input->getCmd('option') !== 'com_plugins'
-            || $input->getCmd('view') !== 'plugin' || !$input->getInt('id')) {
+            || $input->getCmd('view') !== 'plugin' || !$this->getPluginId()) {
             return false;
         }
 
@@ -114,14 +114,28 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
         return $row && $row->element === 'fakecontacts' && $row->folder === 'system';
     }
 
+    private function getPluginId(): int
+    {
+        $input = $this->getApplication()->getInput();
+
+        // Joomla's com_plugins edit view uses extension_id; retain id as a fallback.
+        return $input->getInt('extension_id') ?: $input->getInt('id');
+    }
+
     private function getPluginRow(): ?object
     {
         $input = $this->getApplication()->getInput();
+        $pluginId = $this->getPluginId();
+
+        if (!$pluginId) {
+            return null;
+        }
+
         $db = Factory::getContainer()->get(DatabaseInterface::class);
         $query = $db->getQuery(true)
             ->select($db->quoteName(['element', 'folder', 'params']))
             ->from($db->quoteName('#__extensions'))
-            ->where($db->quoteName('extension_id') . ' = ' . $input->getInt('id'));
+            ->where($db->quoteName('extension_id') . ' = ' . $pluginId);
         $db->setQuery($query);
 
         return $db->loadObject() ?: null;
@@ -134,7 +148,7 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
 
         ob_start();
         ?>
-        <form action="index.php?option=com_plugins&amp;view=plugin&amp;layout=edit&amp;id=<?php echo $pluginId; ?>" method="post">
+        <form action="index.php?option=com_plugins&amp;view=plugin&amp;layout=edit&amp;extension_id=<?php echo $pluginId; ?>" method="post">
         <fieldset class="options-form mt-4">
             <legend><?php echo Text::_('PLG_SYSTEM_FAKECONTACTS_GENERATOR_TITLE'); ?></legend>
             <p><?php echo Text::_('PLG_SYSTEM_FAKECONTACTS_GENERATOR_DESC'); ?></p>
