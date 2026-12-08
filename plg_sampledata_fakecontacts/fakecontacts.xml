@@ -27,6 +27,16 @@
                     required="true"
                 />
                 <field
+                    name="contact_count"
+                    type="number"
+                    label="PLG_SAMPLEDATA_FAKECONTACTS_FIELD_COUNT_LABEL"
+                    description="PLG_SAMPLEDATA_FAKECONTACTS_FIELD_COUNT_DESC"
+                    default="50"
+                    min="1"
+                    max="5000"
+                    filter="integer"
+                />
+                <field
                     name="image_folder"
                     type="text"
                     label="PLG_SAMPLEDATA_FAKECONTACTS_FIELD_IMAGE_FOLDER_LABEL"
