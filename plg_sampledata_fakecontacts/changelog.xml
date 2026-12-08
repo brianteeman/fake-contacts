@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<changelogs>
+    <changelog>
+        <element>plg_sampledata_fakecontacts</element>
+        <type>plugin</type>
+        <version>1.0.0</version>
+        <releasedate>2026-12-08</releasedate>
+        <infourl>https://github.com/brianteeman/fake-contacts</infour>
+        <description>First stable release.</description>
+        <children>
+            <child>
+                <name>Generate sample contacts</name>
+                <description>Create up to 5,000 Joomla contacts using randomly generated names, addresses, email addresses and telephone numbers.</description>
+            </child>
+            <child>
+                <name>Download contact portraits</name>
+                <description>Download portrait images and store them in the configured image folder.</description>
+            </child>
+            <child>
+                <name>Choose nationalities</name>
+                <description>Optionally restrict generated contacts to selected nationalities.</description>
+            </child>
+            <child>
+                <name>Configure contact category</name>
+                <description>Select the Joomla Contacts category used for generated contacts.</description>
+            </child>
+        </children>
+    </changelog>
+</changelogs>
