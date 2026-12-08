@@ -50,7 +50,7 @@
         </fields>
     </config>
     <languages>
-        <language tag="en-GB">language/en-GB/plg_system_fakecontacts.ini</language>
-        <language tag="en-GB">language/en-GB/plg_system_fakecontacts.sys.ini</language>
+        <language tag="en-GB">language/en-GB/plg_sampledata_fakecontacts.ini</language>
+        <language tag="en-GB">language/en-GB/plg_sampledata_fakecontacts.sys.ini</language>
     </languages>
 </extension>
