@@ -94,4 +94,7 @@
         <language tag="en-GB">language/en-GB/plg_sampledata_fakecontacts.ini</language>
         <language tag="en-GB">language/en-GB/plg_sampledata_fakecontacts.sys.ini</language>
     </languages>
+    <updateservers>
+        <server type="extension" name="Fake Contacts Updates">https://raw.githubusercontent.com/brianteeman/fake-contacts/main/update.xml</server>
+    </updateservers>
 </extension>
