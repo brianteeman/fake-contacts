@@ -10,6 +10,7 @@ namespace Teeman\Plugin\System\FakeContacts\Extension;
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Filter\OutputFilter;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
@@ -335,8 +336,7 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
         $location = $person['location'] ?? [];
         $street = $location['street'] ?? [];
         $streetAddress = trim((string) ($street['number'] ?? '') . ' ' . (string) ($street['name'] ?? ''));
-        $uuid = preg_replace('/[^a-zA-Z0-9]/', '', (string) ($person['login']['uuid'] ?? bin2hex(random_bytes(8))));
-        $alias = strtolower(trim(preg_replace('/[^a-zA-Z0-9]+/', '-', $name), '-')) . '-' . substr($uuid, 0, 10);
+        $alias = OutputFilter::stringURLSafe($name);
 
         $contact = new $tableClass($db);
         $contact->bind([
