@@ -87,8 +87,7 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
             return;
         }
 
-        // The core Sample Data module provides a single action button without custom inputs.
-        $count = 50;
+        $count = max(1, min(5000, (int) $this->params->get('contact_count', 50)));
 
         try {
             $results = $this->generate(
