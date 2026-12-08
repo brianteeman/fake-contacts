@@ -49,6 +49,37 @@
                     filter="integer"
                 />
                 <field
+                    name="nationalities"
+                    type="list"
+                    label="PLG_SAMPLEDATA_FAKECONTACTS_FIELD_NATIONALITIES_LABEL"
+                    multiple="true"
+                    layout="joomla.form.field.list-fancy-select"
+                    default="all"
+                >
+                    <option value="all">All</option>
+                    <option value="AU">Australia</option>
+                    <option value="BR">Brazil</option>
+                    <option value="CA">Canada</option>
+                    <option value="CH">Switzerland</option>
+                    <option value="DE">Germany</option>
+                    <option value="DK">Denmark</option>
+                    <option value="ES">Spain</option>
+                    <option value="FI">Finland</option>
+                    <option value="FR">France</option>
+                    <option value="GB">United Kingdom</option>
+                    <option value="IE">Ireland</option>
+                    <option value="IN">India</option>
+                    <option value="IR">Iran</option>
+                    <option value="MX">Mexico</option>
+                    <option value="NL">Netherlands</option>
+                    <option value="NO">Norway</option>
+                    <option value="NZ">New Zealand</option>
+                    <option value="RS">Serbia</option>
+                    <option value="TR">Turkey</option>
+                    <option value="UA">Ukraine</option>
+                    <option value="US">United States</option>
+                </field>
+                <field
                     name="image_folder"
                     type="text"
                     label="PLG_SAMPLEDATA_FAKECONTACTS_FIELD_IMAGE_FOLDER_LABEL"
