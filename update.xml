@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<updates>
+    <update>
+        <name>Fake Contacts</name>
+        <description>Generate sample contacts for development and display testing.</description>
+        <element>fakecontacts</element>
+        <type>plugin</type>
+        <folder>sampledata</folder>
+        <version>0.1.0</version>
+        <client>administrator</client>
+        <downloads>
+            <downloadurl type="upgrade" format="zip">https://github.com/brianteeman/fake-contacts/releases/latest/download/plg_sampledata_fakecontacts.zip</downloadurl>
+        </downloads>
+        <tags>Stable</tags>
+        <maintainer>Brian Teeman</maintainer>
+        <maintainerurl>https://brian.teeman.net</maintainerurl>
+        <targetplatform name="joomla" version="6.[0-9]+"/>
+        <php_minimum>8.3</php_minimum>
+    </update>
+</updates>
