@@ -282,7 +282,6 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
             $body = curl_exec($curl);
             $error = curl_error($curl);
             $status = (int) curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
-            curl_close($curl);
 
             if ($body === false) {
                 throw new \RuntimeException(Text::sprintf('PLG_SYSTEM_FAKECONTACTS_ERROR_AVATAR_DOWNLOAD', $error));
