@@ -27,3 +27,22 @@ The plugin requires outbound HTTPS access to randomuser.me. Generated contacts a
 This plugin is intended for testing and development, not production contact data.
 
 The plugin is structured as a Joomla Sample Data plugin so that related Fake Users and Fake Articles plugins can be added as separate, consistent extensions in the future.
+
+## Making a release
+
+Releases are built and published automatically by GitHub Actions when a version tag is pushed. The workflow creates the installable `plg_sampledata_fakecontacts.zip` from the contents of `plg_sampledata_fakecontacts/` and attaches it to a GitHub Release. Joomla's update manifest points to the ZIP attached to the latest release.
+
+To publish a release:
+
+1. Update the version number in both `plg_sampledata_fakecontacts/fakecontacts.xml` and `update.xml`. Make sure the two version numbers match.
+2. Commit and push those changes to `main`.
+3. Create and push a tag matching the version, prefixed with `v`. For example, for version `0.1.1`:
+
+   ```bash
+   git tag v0.1.1
+   git push origin v0.1.1
+   ```
+
+4. Check the **Actions** tab on GitHub to confirm that the release workflow completed. The workflow creates the GitHub Release and uploads `plg_sampledata_fakecontacts.zip`.
+
+Do not create the GitHub Release or upload the ZIP manually; pushing the version tag triggers the release workflow.
