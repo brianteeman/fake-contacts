@@ -34,15 +34,16 @@ Releases are built and published automatically by GitHub Actions when a version 
 
 To publish a release:
 
-1. Update the version number in both `plg_sampledata_fakecontacts/fakecontacts.xml` and `update.xml`. Make sure the two version numbers match.
-2. Commit and push those changes to `main`.
-3. Create and push a tag matching the version, prefixed with `v`. For example, for version `0.1.1`:
+1. Update the version number in `plg_sampledata_fakecontacts/fakecontacts.xml`, `update.xml` and `plg_sampledata_fakecontacts/changelog.xml`. Make sure all three version numbers match.
+2. Add a new `<changelog>` entry at the top of `changelog.xml`, including the release date, a short description and the changes in that release. Keep previous entries so the file remains a history of releases.
+3. Commit and push those changes to `main`.
+4. Create and push a tag matching the version, prefixed with `v`. For example, for version `1.0.1`:
 
    ```bash
    git tag v0.1.1
    git push origin v0.1.1
    ```
 
-4. Check the **Actions** tab on GitHub to confirm that the release workflow completed. The workflow creates the GitHub Release and uploads `plg_sampledata_fakecontacts.zip`.
+5. Check the **Actions** tab on GitHub to confirm that the release workflow completed. The workflow creates the GitHub Release and uploads `plg_sampledata_fakecontacts.zip`.
 
 Do not create the GitHub Release or upload the ZIP manually; pushing the version tag triggers the release workflow.
