@@ -6,7 +6,7 @@
         <element>fakecontacts</element>
         <type>plugin</type>
         <folder>sampledata</folder>
-        <version>0.1.0</version>
+        <version>1.0.0</version>
         <client>administrator</client>
         <downloads>
             <downloadurl type="upgrade" format="zip">https://github.com/brianteeman/fake-contacts/releases/latest/download/plg_sampledata_fakecontacts.zip</downloadurl>
