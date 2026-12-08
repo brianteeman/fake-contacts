@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="plugin" group="system" method="upgrade">
+    <name>PLG_SYSTEM_FAKECONTACTS</name>
+    <author>Brian Teeman</author>
+    <creationDate>December 2026</creationDate>
+    <copyright>Copyright (C) 2026 Brian Teeman</copyright>
+    <license>GNU General Public License version 2 or later</license>
+    <authorEmail>brian@teeman.net</authorEmail>
+    <authorUrl>https://brian.teeman.net</authorUrl>
+    <version>1.0.0</version>
+    <description>PLG_SYSTEM_FAKECONTACTS_XML_DESCRIPTION</description>
+    <namespace path="src">Teeman\Plugin\System\FakeContacts</namespace>
+    <files>
+        <folder plugin="fakecontacts">services</folder>
+        <folder>src</folder>
+        <folder>tmpl</folder>
+        <folder>language</folder>
+    </files>
+    <config>
+        <fields name="params">
+            <fieldset name="basic">
+                <field name="category_id" type="category" extension="com_contact" label="PLG_SYSTEM_FAKECONTACTS_FIELD_CATEGORY_LABEL" description="PLG_SYSTEM_FAKECONTACTS_FIELD_CATEGORY_DESC" required="true" />
+                <field name="image_folder" type="text" label="PLG_SYSTEM_FAKECONTACTS_FIELD_IMAGE_FOLDER_LABEL" description="PLG_SYSTEM_FAKECONTACTS_FIELD_IMAGE_FOLDER_DESC" default="images/test-contacts" filter="string" />
+            </fieldset>
+        </fields>
+    </config>
+    <languages>
+        <language tag="en-GB">language/en-GB/plg_system_fakecontacts.ini</language>
+        <language tag="en-GB">language/en-GB/plg_system_fakecontacts.sys.ini</language>
+    </languages>
+</extension>
