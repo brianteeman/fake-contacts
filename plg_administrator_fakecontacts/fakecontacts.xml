@@ -18,10 +18,34 @@
     <config>
         <fields name="params">
             <fieldset name="basic">
-                <field name="category_id" type="category" extension="com_contact" label="PLG_SYSTEM_FAKECONTACTS_FIELD_CATEGORY_LABEL" description="PLG_SYSTEM_FAKECONTACTS_FIELD_CATEGORY_DESC" required="true" />
-                <field name="image_folder" type="text" label="PLG_SYSTEM_FAKECONTACTS_FIELD_IMAGE_FOLDER_LABEL" description="PLG_SYSTEM_FAKECONTACTS_FIELD_IMAGE_FOLDER_DESC" default="images/test-contacts" filter="string" />
-                <field name="data_attribution" type="note" label="PLG_SYSTEM_FAKECONTACTS_DATA_ATTRIBUTION_LABEL" description="PLG_SYSTEM_FAKECONTACTS_DATA_ATTRIBUTION_DESC" />
-                <field name="photo_attribution" type="note" label="PLG_SYSTEM_FAKECONTACTS_PHOTO_ATTRIBUTION_LABEL" description="PLG_SYSTEM_FAKECONTACTS_PHOTO_ATTRIBUTION_DESC" />
+                <field
+                    name="category_id"
+                    type="category"
+                    extension="com_contact"
+                    label="PLG_SYSTEM_FAKECONTACTS_FIELD_CATEGORY_LABEL"
+                    description="PLG_SYSTEM_FAKECONTACTS_FIELD_CATEGORY_DESC"
+                    required="true"
+                />
+                <field
+                    name="image_folder"
+                    type="text"
+                    label="PLG_SYSTEM_FAKECONTACTS_FIELD_IMAGE_FOLDER_LABEL"
+                    description="PLG_SYSTEM_FAKECONTACTS_FIELD_IMAGE_FOLDER_DESC"
+                    default="images/test-contacts"
+                    filter="string"
+                />
+                <field
+                    name="data_attribution"
+                    type="note"
+                    label="PLG_SYSTEM_FAKECONTACTS_DATA_ATTRIBUTION_LABEL"
+                    description="PLG_SYSTEM_FAKECONTACTS_DATA_ATTRIBUTION_DESC"
+                />
+                <field
+                    name="photo_attribution"
+                    type="note"
+                    label="PLG_SYSTEM_FAKECONTACTS_PHOTO_ATTRIBUTION_LABEL"
+                    description="PLG_SYSTEM_FAKECONTACTS_PHOTO_ATTRIBUTION_DESC"
+                />
             </fieldset>
         </fields>
     </config>
