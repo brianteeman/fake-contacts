@@ -20,7 +20,7 @@ All randomly generated photos were hand picked from the authorized section of [U
 
 Install the extension ZIP through System → Install → Extensions. Enable **Sample Data - Fake Contacts** in the Sample Data plugin group, open its options, select a Contacts category and configure the image folder.
 
-The plugin adds a **Fake Contacts** entry to the Sample Data module. Click its Install button to generate 50 contacts using the category and image-folder settings saved in the plugin configuration. The core Sample Data module does not provide a custom count input, so this first version uses a fixed batch of 50.
+The plugin adds a **Fake Contacts** entry to the Sample Data module. Click its Install button to generate the configured number of contacts using the saved Contacts Category and Image Folder settings.
 
 The plugin requires outbound HTTPS access to randomuser.me. Generated contacts and images are not automatically removed; delete them through Joomla when they are no longer needed.
 
