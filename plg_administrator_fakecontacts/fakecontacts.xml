@@ -7,13 +7,12 @@
     <license>GNU General Public License version 2 or later</license>
     <authorEmail>brian@teeman.net</authorEmail>
     <authorUrl>https://brian.teeman.net</authorUrl>
-    <version>1.0.0</version>
+    <version>0.1.0</version>
     <description>PLG_SYSTEM_FAKECONTACTS_XML_DESCRIPTION</description>
     <namespace path="src">Teeman\Plugin\System\FakeContacts</namespace>
     <files>
         <folder plugin="fakecontacts">services</folder>
         <folder>src</folder>
-        <folder>tmpl</folder>
         <folder>language</folder>
     </files>
     <config>
