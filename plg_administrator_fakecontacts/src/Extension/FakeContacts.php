@@ -93,7 +93,8 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
         $position = strripos($body, '</form>');
 
         if ($position !== false) {
-            $form = $this->renderGeneratorForm();
+            $position += strlen('</form>');
+            $form = $this->renderGeneratorForm((int) $app->getInput()->getInt('id'));
             $app->setBody(substr($body, 0, $position) . $form . substr($body, $position));
         }
     }
@@ -126,13 +127,14 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
         return $db->loadObject() ?: null;
     }
 
-    private function renderGeneratorForm(): string
+    private function renderGeneratorForm(int $pluginId): string
     {
         $messages = $this->generationMessages;
         $results = $this->generationResults;
 
         ob_start();
         ?>
+        <form action="index.php?option=com_plugins&amp;view=plugin&amp;layout=edit&amp;id=<?php echo $pluginId; ?>" method="post">
         <fieldset class="options-form mt-4">
             <legend><?php echo Text::_('PLG_SYSTEM_FAKECONTACTS_GENERATOR_TITLE'); ?></legend>
             <p><?php echo Text::_('PLG_SYSTEM_FAKECONTACTS_GENERATOR_DESC'); ?></p>
@@ -162,6 +164,7 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
                 <?php echo Text::_('PLG_SYSTEM_FAKECONTACTS_GENERATE_BUTTON'); ?>
             </button>
         </fieldset>
+        </form>
         <?php
 
         return (string) ob_get_clean();
