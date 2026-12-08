@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="plugin" group="sampledata" method="upgrade">
+    <name>PLG_SAMPLEDATA_FAKECONTACTS</name>
+    <author>Brian Teeman</author>
+    <creationDate>December 2026</creationDate>
+    <copyright>Copyright (C) 2026 Brian Teeman</copyright>
+    <license>GNU General Public License version 2 or later</license>
+    <authorEmail>brian@teeman.net</authorEmail>
+    <authorUrl>https://brian.teeman.net</authorUrl>
+    <version>0.1.0</version>
+    <description>PLG_SAMPLEDATA_FAKECONTACTS_XML_DESCRIPTION</description>
+    <namespace path="src">Teeman\Plugin\SampleData\FakeContacts</namespace>
+    <files>
+        <folder plugin="fakecontacts">services</folder>
+        <folder>src</folder>
+        <folder>language</folder>
+    </files>
+    <config>
+        <fields name="params">
+            <fieldset name="basic">
+                <field
+                    name="data_attribution"
+                    type="note"
+                    label="PLG_SAMPLEDATA_FAKECONTACTS_DATA_ATTRIBUTION_LABEL"
+                    description="PLG_SAMPLEDATA_FAKECONTACTS_DATA_ATTRIBUTION_DESC"
+                    class="alert alert-info w-100"
+                />
+                <field
+                    name="photo_attribution"
+                    type="note"
+                    label="PLG_SAMPLEDATA_FAKECONTACTS_PHOTO_ATTRIBUTION_LABEL"
+                    description="PLG_SAMPLEDATA_FAKECONTACTS_PHOTO_ATTRIBUTION_DESC"
+                    class="alert alert-info w-100"
+                />
+                <field
+                    name="category_id"
+                    type="category"
+                    label="PLG_SAMPLEDATA_FAKECONTACTS_FIELD_CATEGORY_LABEL"
+                    extension="com_contact"
+                    required="true"
+                />
+                <field
+                    name="contact_count"
+                    type="number"
+                    label="PLG_SAMPLEDATA_FAKECONTACTS_FIELD_COUNT_LABEL"
+                    default="50"
+                    min="1"
+                    max="5000"
+                    filter="integer"
+                />
+                <field
+                    name="nationalities"
+                    type="list"
+                    label="PLG_SAMPLEDATA_FAKECONTACTS_FIELD_NATIONALITIES_LABEL"
+                    multiple="true"
+                    layout="joomla.form.field.list-fancy-select"
+                    default="all"
+                >
+                    <option value="all">All</option>
+                    <option value="AU">Australia</option>
+                    <option value="BR">Brazil</option>
+                    <option value="CA">Canada</option>
+                    <option value="CH">Switzerland</option>
+                    <option value="DE">Germany</option>
+                    <option value="DK">Denmark</option>
+                    <option value="ES">Spain</option>
+                    <option value="FI">Finland</option>
+                    <option value="FR">France</option>
+                    <option value="GB">United Kingdom</option>
+                    <option value="IE">Ireland</option>
+                    <option value="IN">India</option>
+                    <option value="IR">Iran</option>
+                    <option value="MX">Mexico</option>
+                    <option value="NL">Netherlands</option>
+                    <option value="NO">Norway</option>
+                    <option value="NZ">New Zealand</option>
+                    <option value="RS">Serbia</option>
+                    <option value="TR">Turkey</option>
+                    <option value="UA">Ukraine</option>
+                    <option value="US">United States</option>
+                </field>
+                <field
+                    name="image_folder"
+                    type="text"
+                    label="PLG_SAMPLEDATA_FAKECONTACTS_FIELD_IMAGE_FOLDER_LABEL"
+                    description="PLG_SAMPLEDATA_FAKECONTACTS_FIELD_IMAGE_FOLDER_DESC"
+                    default="images/test-contacts"
+                    filter="string"
+                />
+            </fieldset>
+        </fields>
+    </config>
+    <languages>
+        <language tag="en-GB">language/en-GB/plg_sampledata_fakecontacts.ini</language>
+        <language tag="en-GB">language/en-GB/plg_sampledata_fakecontacts.sys.ini</language>
+    </languages>
+    <updateservers>
+        <server type="extension" name="Fake Contacts Updates">https://raw.githubusercontent.com/brianteeman/fake-contacts/main/update.xml</server>
+    </updateservers>
+</extension>

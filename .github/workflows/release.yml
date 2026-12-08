@@ -1,0 +1,30 @@
+name: Build and publish release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build installable ZIP and publish GitHub Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Build Joomla extension ZIP
+        run: |
+          cd plg_sampledata_fakecontacts
+          zip -r ../plg_sampledata_fakecontacts.zip . -x '*.DS_Store'
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ${{ github.ref_name }}
+          generate_release_notes: true
+          files: plg_sampledata_fakecontacts.zip

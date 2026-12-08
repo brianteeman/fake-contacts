@@ -1,0 +1,27 @@
+name: Build Joomla plugin package
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  package:
+    name: Build installable ZIP
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Create plugin package
+        run: cd plg_sampledata_fakecontacts && zip -r ../plg_sampledata_fakecontacts.zip . -x '*.DS_Store'
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: plg_sampledata_fakecontacts
+          path: plg_sampledata_fakecontacts.zip
+          if-no-files-found: error
+          retention-days: 14
