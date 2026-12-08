@@ -27,67 +27,109 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
 {
     protected $autoloadLanguage = true;
 
+    private ?array $generationResults = null;
+
+    private array $generationMessages = [];
+
     public static function getSubscribedEvents(): array
     {
-        return ['onAfterDispatch' => 'onAfterDispatch'];
+        return [
+            'onAfterDispatch' => 'onAfterDispatch',
+            'onAfterRender'   => 'onAfterRender',
+        ];
     }
 
+    /**
+     * Process the generator submission after the administrator component has dispatched.
+     */
     public function onAfterDispatch(): void
+    {
+        $app = $this->getApplication();
+        $input = $app->getInput();
+
+        if (!$this->isFakeContactsPluginPage() || $input->getMethod() !== 'POST'
+            || $input->post->getCmd('fakecontacts_task') !== 'generate') {
+            return;
+        }
+
+        Session::checkToken() or jexit(Text::_('JINVALID_TOKEN'));
+
+        if (!$app->getIdentity()->authorise('core.manage', 'com_plugins')) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        $row = $this->getPluginRow();
+
+        if (!$row) {
+            return;
+        }
+
+        $count = max(1, min(5000, $input->post->getInt('count', 50)));
+        $params = new Registry($row->params);
+
+        try {
+            $this->generationResults = $this->generate(
+                $count,
+                (int) $params->get('category_id'),
+                (string) $params->get('image_folder', 'images/test-contacts')
+            );
+        } catch (\Throwable $e) {
+            $this->generationMessages[] = $e->getMessage();
+        }
+    }
+
+    /**
+     * Inject the generator interface once Joomla has rendered the administrator page.
+     */
+    public function onAfterRender(): void
+    {
+        $app = $this->getApplication();
+
+        if (!$this->isFakeContactsPluginPage()) {
+            return;
+        }
+
+        $body = $app->getBody();
+        $position = strripos($body, '</form>');
+
+        if ($position !== false) {
+            $form = $this->renderGeneratorForm();
+            $app->setBody(substr($body, 0, $position) . $form . substr($body, $position));
+        }
+    }
+
+    private function isFakeContactsPluginPage(): bool
     {
         $app = $this->getApplication();
         $input = $app->getInput();
 
         if (!$app->isClient('administrator') || $input->getCmd('option') !== 'com_plugins'
             || $input->getCmd('view') !== 'plugin' || !$input->getInt('id')) {
-            return;
+            return false;
         }
 
+        $row = $this->getPluginRow();
+
+        return $row && $row->element === 'fakecontacts' && $row->folder === 'system';
+    }
+
+    private function getPluginRow(): ?object
+    {
+        $input = $this->getApplication()->getInput();
         $db = Factory::getContainer()->get(DatabaseInterface::class);
         $query = $db->getQuery(true)
             ->select($db->quoteName(['element', 'folder', 'params']))
             ->from($db->quoteName('#__extensions'))
             ->where($db->quoteName('extension_id') . ' = ' . $input->getInt('id'));
         $db->setQuery($query);
-        $row = $db->loadObject();
 
-        if (!$row || $row->element !== 'fakecontacts' || $row->folder !== 'system') {
-            return;
-        }
-
-        $form = $this->renderGeneratorForm((int) $input->getInt('id'), new Registry($row->params));
-        $body = $app->getBody();
-        $position = strripos($body, '</form>');
-
-        if ($position !== false) {
-            $app->setBody(substr($body, 0, $position) . $form . substr($body, $position));
-        }
+        return $db->loadObject() ?: null;
     }
 
-    private function renderGeneratorForm(int $pluginId, Registry $params): string
+    private function renderGeneratorForm(): string
     {
-        $input = $this->getApplication()->getInput();
-        $messages = [];
-        $results = null;
-
-        if ($input->getMethod() === 'POST' && $input->post->getCmd('fakecontacts_task') === 'generate') {
-            Session::checkToken() or jexit(Text::_('JINVALID_TOKEN'));
-
-            if (!$this->getApplication()->getIdentity()->authorise('core.manage', 'com_plugins')) {
-                throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
-            }
-
-            $count = max(1, min(5000, $input->post->getInt('count', 50)));
-
-            try {
-                $results = $this->generate(
-                    $count,
-                    (int) $params->get('category_id'),
-                    (string) $params->get('image_folder', 'images/test-contacts')
-                );
-            } catch (\Throwable $e) {
-                $messages[] = $e->getMessage();
-            }
-        }
+        $messages = $this->generationMessages;
+        $results = $this->generationResults;
 
         ob_start();
         ?>
