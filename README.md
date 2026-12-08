@@ -1,6 +1,6 @@
 # Fake Contacts
 
-A Joomla administrator plugin for generating dummy contacts for development and display testing.
+A Joomla Sample Data plugin for generating dummy contacts for development and display testing.
 
 ## Data and photo attribution
 
@@ -14,14 +14,16 @@ All randomly generated photos were hand picked from the authorized section of [U
 - Select the Contacts category in the plugin settings.
 - Configure the folder used to store downloaded portraits.
 - Create published Joomla contacts with names, addresses, telephone numbers, email addresses and avatars.
-- Report successful and failed contact creations.
+- Report successful and failed contact creations through the Sample Data module.
 
 ## Installation
 
-Install the extension ZIP through System → Install → Extensions. Enable **System - Fake Contacts**, open its options, select a Contacts category and configure the image folder.
+Install the extension ZIP through System → Install → Extensions. Enable **Sample Data - Fake Contacts** in the Sample Data plugin group, open its options, select a Contacts category and configure the image folder.
 
-The generator form appears on the plugin edit screen. Enter the number of contacts and select **Generate contacts**.
+The plugin adds a **Fake Contacts** entry to the Sample Data module. Select the number of contacts in the module's description field and click the install button to generate them.
 
 The plugin requires outbound HTTPS access to randomuser.me. Generated contacts and images are not automatically removed; delete them through Joomla when they are no longer needed.
 
 This plugin is intended for testing and development, not production contact data.
+
+The plugin is structured as a Joomla Sample Data plugin so that related Fake Users and Fake Articles plugins can be added as separate, consistent extensions in the future.
