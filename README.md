@@ -1,6 +1,6 @@
 # Fake Contacts
 
-A Joomla Sample Data plugin for generating dummy contacts for development and display testing.
+A Joomla Sample Data plugin for generating dummy contacts for development and display testing. This is the first of a planned family of Sample Data plugins, with Fake Users and Fake Articles intended as separate companion plugins.
 
 ## Data and photo attribution
 
