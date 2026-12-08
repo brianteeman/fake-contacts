@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<extension type="plugin" group="system" method="upgrade">
-    <name>PLG_SYSTEM_FAKECONTACTS</name>
+<extension type="plugin" group="sampledata" method="upgrade">
+    <name>PLG_SAMPLEDATA_FAKECONTACTS</name>
     <author>Brian Teeman</author>
     <creationDate>December 2026</creationDate>
     <copyright>Copyright (C) 2026 Brian Teeman</copyright>
@@ -9,7 +9,7 @@
     <authorUrl>https://brian.teeman.net</authorUrl>
     <version>0.1.0</version>
     <description>PLG_SYSTEM_FAKECONTACTS_XML_DESCRIPTION</description>
-    <namespace path="src">Teeman\Plugin\System\FakeContacts</namespace>
+    <namespace path="src">Teeman\Plugin\SampleData\FakeContacts</namespace>
     <files>
         <folder plugin="fakecontacts">services</folder>
         <folder>src</folder>
