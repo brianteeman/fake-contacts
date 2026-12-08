@@ -13,16 +13,12 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
-use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 use Joomla\Event\SubscriberInterface;
 use Joomla\Filesystem\Folder;
 use Joomla\CMS\Http\HttpFactory;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Registry\Registry;
-use Joomla\CMS\Uri\Uri;
-use Joomla\CMS\HTML\RegistryAwareTrait;
-use Joomla\CMS\Application\AdministratorApplication;
 
 /**
  * Administrator tool for generating dummy Joomla contacts.
@@ -39,15 +35,10 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
     public function onAfterDispatch(): void
     {
         $app = $this->getApplication();
-
-        if (!$app->isClient('administrator') || $app->getInput()->getCmd('option') !== 'com_plugins') {
-            return;
-        }
-
         $input = $app->getInput();
-        $pluginId = $input->getInt('id');
 
-        if ($input->getCmd('view') !== 'plugin' || !$pluginId) {
+        if (!$app->isClient('administrator') || $input->getCmd('option') !== 'com_plugins'
+            || $input->getCmd('view') !== 'plugin' || !$input->getInt('id')) {
             return;
         }
 
@@ -55,7 +46,7 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
         $query = $db->getQuery(true)
             ->select($db->quoteName(['element', 'folder', 'params']))
             ->from($db->quoteName('#__extensions'))
-            ->where($db->quoteName('extension_id') . ' = ' . $pluginId);
+            ->where($db->quoteName('extension_id') . ' = ' . $input->getInt('id'));
         $db->setQuery($query);
         $row = $db->loadObject();
 
@@ -63,38 +54,36 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
             return;
         }
 
-        $document = $app->getDocument();
-        $document->addScriptOptions('plg_system_fakecontacts', [
-            'action' => Route::_('index.php?option=com_plugins&task=plugin.apply&id=' . $pluginId, false),
-        ]);
-
+        $form = $this->renderGeneratorForm((int) $input->getInt('id'), new Registry($row->params));
         $body = $app->getBody();
-        $marker = '</form>';
-
-        $form = $this->renderGeneratorForm($pluginId, new Registry($row->params));
-        $position = strripos($body, $marker);
+        $position = strripos($body, '</form>');
 
         if ($position !== false) {
-            $body = substr($body, 0, $position) . $form . substr($body, $position);
-            $app->setBody($body);
+            $app->setBody(substr($body, 0, $position) . $form . substr($body, $position));
         }
     }
 
     private function renderGeneratorForm(int $pluginId, Registry $params): string
     {
-        $input = Factory::getApplication()->getInput();
+        $input = $this->getApplication()->getInput();
         $messages = [];
         $results = null;
 
         if ($input->getMethod() === 'POST' && $input->post->getCmd('fakecontacts_task') === 'generate') {
             Session::checkToken() or jexit(Text::_('JINVALID_TOKEN'));
+
             if (!$this->getApplication()->getIdentity()->authorise('core.manage', 'com_plugins')) {
                 throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
             }
 
             $count = max(1, min(5000, $input->post->getInt('count', 50)));
+
             try {
-                $results = $this->generate($count, (int) $params->get('category_id'), (string) $params->get('image_folder', 'images/test-contacts'));
+                $results = $this->generate(
+                    $count,
+                    (int) $params->get('category_id'),
+                    (string) $params->get('image_folder', 'images/test-contacts')
+                );
             } catch (\Throwable $e) {
                 $messages[] = $e->getMessage();
             }
@@ -102,7 +91,7 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
 
         ob_start();
         ?>
-        <fieldset class="options-form">
+        <fieldset class="options-form mt-4">
             <legend><?php echo Text::_('PLG_SYSTEM_FAKECONTACTS_GENERATOR_TITLE'); ?></legend>
             <p><?php echo Text::_('PLG_SYSTEM_FAKECONTACTS_GENERATOR_DESC'); ?></p>
             <?php if ($messages) : ?>
@@ -114,7 +103,9 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
                 </div>
                 <?php if ($results['errors']) : ?>
                     <details><summary><?php echo Text::_('PLG_SYSTEM_FAKECONTACTS_ERRORS'); ?></summary><ul>
-                        <?php foreach ($results['errors'] as $error) : ?><li><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></li><?php endforeach; ?>
+                        <?php foreach ($results['errors'] as $error) : ?>
+                            <li><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></li>
+                        <?php endforeach; ?>
                     </ul></details>
                 <?php endif; ?>
             <?php endif; ?>
@@ -124,9 +115,13 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
             </div>
             <input type="hidden" name="fakecontacts_task" value="generate">
             <?php echo HTMLHelper::_('form.token'); ?>
-            <button type="submit" class="btn btn-primary" name="fakecontacts_submit" value="1"><?php echo Text::_('PLG_SYSTEM_FAKECONTACTS_GENERATE_BUTTON'); ?></button>
+            <button type="submit" class="btn btn-primary mt-2" name="fakecontacts_submit" value="1"
+                onclick="return confirm('<?php echo htmlspecialchars(Text::_('PLG_SYSTEM_FAKECONTACTS_CONFIRM'), ENT_QUOTES, 'UTF-8'); ?>');">
+                <?php echo Text::_('PLG_SYSTEM_FAKECONTACTS_GENERATE_BUTTON'); ?>
+            </button>
         </fieldset>
         <?php
+
         return (string) ob_get_clean();
     }
 
@@ -137,7 +132,7 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
         }
 
         $imageFolder = trim(str_replace('\\', '/', $imageFolder), '/');
-        if ($imageFolder === '' || str_contains($imageFolder, '..')) {
+        if ($imageFolder === '' || str_contains($imageFolder, '..') || str_starts_with($imageFolder, 'media/')) {
             throw new \RuntimeException(Text::_('PLG_SYSTEM_FAKECONTACTS_ERROR_FOLDER'));
         }
 
@@ -148,11 +143,12 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
 
         $db = Factory::getContainer()->get(DatabaseInterface::class);
         $categoryQuery = $db->getQuery(true)
-            ->select('id')
-            ->from('#__categories')
-            ->where('id = ' . $categoryId)
-            ->where('extension = ' . $db->quote('com_contact'));
+            ->select($db->quoteName('id'))
+            ->from($db->quoteName('#__categories'))
+            ->where($db->quoteName('id') . ' = ' . $categoryId)
+            ->where($db->quoteName('extension') . ' = ' . $db->quote('com_contact'));
         $db->setQuery($categoryQuery);
+
         if (!(int) $db->loadResult()) {
             throw new \RuntimeException(Text::_('PLG_SYSTEM_FAKECONTACTS_ERROR_CATEGORY'));
         }
@@ -160,11 +156,14 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
         $api = HttpFactory::getHttp();
         $url = 'https://randomuser.me/api/?results=' . $count . '&inc=name,location,email,phone,picture,login&noinfo';
         $response = $api->get($url, [], 60);
+
         if ((int) $response->code !== 200) {
             throw new \RuntimeException(Text::sprintf('PLG_SYSTEM_FAKECONTACTS_ERROR_API', (int) $response->code));
         }
+
         $payload = json_decode($response->body, true, 512, JSON_THROW_ON_ERROR);
         $people = $payload['results'] ?? [];
+
         if (!$people) {
             throw new \RuntimeException(Text::_('PLG_SYSTEM_FAKECONTACTS_ERROR_NO_PROFILES'));
         }
@@ -175,23 +174,25 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
         $failed = 0;
         $errors = [];
 
-        foreach ($people as $i => $person) {
+        foreach ($people as $index => $person) {
             $filename = 'contact-' . bin2hex(random_bytes(8)) . '.jpg';
-            $absolute = $imageDirectory . '/' . $filename;
+            $absoluteImage = $imageDirectory . '/' . $filename;
+
             try {
                 $avatarUrl = (string) ($person['picture']['large'] ?? '');
                 if ($avatarUrl === '') {
                     throw new \RuntimeException(Text::_('PLG_SYSTEM_FAKECONTACTS_ERROR_NO_AVATAR'));
                 }
-                $this->downloadAvatar($avatarUrl, $absolute);
+
+                $this->downloadAvatar($avatarUrl, $absoluteImage);
                 $this->createContact($db, $tableClass, $person, $categoryId, $imageFolder . '/' . $filename);
                 $created++;
             } catch (\Throwable $e) {
                 $failed++;
-                if (is_file($absolute)) {
-                    @unlink($absolute);
+                if (is_file($absoluteImage)) {
+                    @unlink($absoluteImage);
                 }
-                $errors[] = Text::sprintf('PLG_SYSTEM_FAKECONTACTS_PROFILE_ERROR', $i + 1, $e->getMessage());
+                $errors[] = Text::sprintf('PLG_SYSTEM_FAKECONTACTS_PROFILE_ERROR', $index + 1, $e->getMessage());
             }
         }
 
@@ -201,7 +202,9 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
     private function downloadAvatar(string $url, string $destination): void
     {
         $parts = parse_url($url);
-        if (!$parts || ($parts['scheme'] ?? '') !== 'https' || empty($parts['host']) || !in_array(strtolower($parts['host']), ['randomuser.me', 'randomuser.me'], true)) {
+        $host = strtolower((string) ($parts['host'] ?? ''));
+
+        if (!$parts || ($parts['scheme'] ?? '') !== 'https' || !in_array($host, ['randomuser.me', 'www.randomuser.me'], true)) {
             throw new \RuntimeException(Text::_('PLG_SYSTEM_FAKECONTACTS_ERROR_AVATAR_URL'));
         }
 
@@ -221,29 +224,41 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
             $error = curl_error($curl);
             $status = (int) curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
             curl_close($curl);
+
             if ($body === false) {
                 throw new \RuntimeException(Text::sprintf('PLG_SYSTEM_FAKECONTACTS_ERROR_AVATAR_DOWNLOAD', $error));
             }
         } else {
             $context = stream_context_create([
-                'http' => ['method' => 'GET', 'timeout' => 45, 'follow_location' => 1, 'max_redirects' => 5, 'header' => "User-Agent: Joomla-FakeContacts/1.0\r\n"],
+                'http' => [
+                    'method' => 'GET',
+                    'timeout' => 45,
+                    'follow_location' => 1,
+                    'max_redirects' => 5,
+                    'header' => "User-Agent: Joomla-FakeContacts/1.0\r\n",
+                ],
                 'ssl' => ['verify_peer' => true, 'verify_peer_name' => true],
             ]);
             $body = @file_get_contents($url, false, $context);
             $status = 0;
+
             foreach ($http_response_header ?? [] as $header) {
-                if (preg_match('#^HTTP/\\S+\\s+(\\d{3})#i', $header, $m)) {
-                    $status = (int) $m[1];
+                if (preg_match('#^HTTP/\\S+\\s+(\\d{3})#i', $header, $matches)) {
+                    $status = (int) $matches[1];
                 }
             }
+
             if ($body === false) {
                 throw new \RuntimeException(Text::_('PLG_SYSTEM_FAKECONTACTS_ERROR_AVATAR_STREAM'));
             }
         }
 
-        if ($status !== 200 || strlen($body) < 100 || strlen($body) > 10 * 1024 * 1024 || @getimagesizefromstring($body) === false) {
+        $imageInfo = @getimagesizefromstring($body);
+
+        if ($status !== 200 || strlen($body) < 100 || strlen($body) > 10 * 1024 * 1024 || $imageInfo === false) {
             throw new \RuntimeException(Text::_('PLG_SYSTEM_FAKECONTACTS_ERROR_AVATAR_INVALID'));
         }
+
         if (file_put_contents($destination, $body) === false) {
             throw new \RuntimeException(Text::_('PLG_SYSTEM_FAKECONTACTS_ERROR_AVATAR_SAVE'));
         }
@@ -254,6 +269,7 @@ final class FakeContacts extends CMSPlugin implements SubscriberInterface
         $first = trim((string) ($person['name']['first'] ?? ''));
         $last = trim((string) ($person['name']['last'] ?? ''));
         $name = trim($first . ' ' . $last);
+
         if ($name === '') {
             throw new \RuntimeException(Text::_('PLG_SYSTEM_FAKECONTACTS_ERROR_NO_NAME'));
         }
